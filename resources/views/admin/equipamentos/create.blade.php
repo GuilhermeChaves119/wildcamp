@@ -3,7 +3,7 @@
 @section('conteudo')
     <h1 class="text-2xl font-bold mb-6">Criar Equipamento</h1>
 
-    <form action="{{ route('admin.equipamentos.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded shadow space-y-4 max-w-2xl">
+    <form action="{{ route('admin.equipamentos.store') }}" method="POST" class="bg-white p-6 rounded shadow space-y-4 max-w-2xl">
         @csrf
 
         <div>
@@ -72,8 +72,26 @@
         </div>
 
         <div>
-            <label for="imagem" class="block text-sm font-medium mb-1">Imagem (JPG, JPEG, PNG, WEBP — máx. 2 MB) *</label>
-            <input type="file" id="imagem" name="imagem" accept="image/*" class="w-full text-sm">
+            <label for="imagem" class="block text-sm font-medium mb-1">Imagem (Cloudinary) *</label>
+
+            <div class="flex items-center gap-3">
+                <button type="button" id="btn_upload_cloudinary" class="px-4 py-2 rounded bg-stone-800 text-white text-sm hover:bg-stone-900">
+                    Selecionar no Cloudinary
+                </button>
+                <span id="cloudinary_status" class="text-xs text-stone-600">
+                    {{ old('imagem') ? 'Imagem carregada' : 'Nenhuma imagem selecionada' }}
+                </span>
+            </div>
+
+            <input type="hidden" id="imagem" name="imagem" value="{{ old('imagem') }}">
+
+            <div class="mt-3">
+                <img id="preview_imagem"
+                     src="{{ old('imagem') }}"
+                     alt="Pré-visualização da imagem"
+                     class="h-32 w-auto rounded border border-stone-200 {{ old('imagem') ? '' : 'hidden' }}">
+            </div>
+
             @error('imagem')
                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
             @enderror
@@ -84,4 +102,37 @@
             <a href="{{ route('admin.equipamentos.index') }}" class="px-4 py-2 rounded border border-stone-300 text-stone-700 hover:bg-stone-50">Cancelar</a>
         </div>
     </form>
+
+    <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>
+    <script>
+        (function () {
+            const btnUpload = document.getElementById('btn_upload_cloudinary');
+            const inputImagem = document.getElementById('imagem');
+            const previewImagem = document.getElementById('preview_imagem');
+            const statusText = document.getElementById('cloudinary_status');
+
+            if (!btnUpload || typeof cloudinary === 'undefined') return;
+
+            const widget = cloudinary.createUploadWidget({
+                cloudName: 'wiqtiact',
+                uploadPreset: 'wildcamp_unsigned',
+                folder: 'wildcamp/equipamentos',
+                multiple: false,
+                clientAllowedFormats: ['jpg', 'jpeg', 'png', 'webp'],
+                maxFileSize: 2000000
+            }, (error, result) => {
+                if (!error && result && result.event === 'success') {
+                    const url = result.info.secure_url;
+                    inputImagem.value = url;
+                    previewImagem.src = url;
+                    previewImagem.classList.remove('hidden');
+                    statusText.textContent = 'Imagem enviada para o Cloudinary';
+                }
+            });
+
+            btnUpload.addEventListener('click', function () {
+                widget.open();
+            });
+        })();
+    </script>
 @endsection

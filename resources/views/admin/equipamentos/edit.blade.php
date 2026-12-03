@@ -3,7 +3,7 @@
 @section('conteudo')
     <h1 class="text-2xl font-bold mb-6">Editar Equipamento</h1>
 
-    <form action="{{ route('admin.equipamentos.update', $equipamento) }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded shadow space-y-4 max-w-2xl">
+    <form action="{{ route('admin.equipamentos.update', $equipamento) }}" method="POST" class="bg-white p-6 rounded shadow space-y-4 max-w-2xl">
         @csrf
         @method('PUT')
 
@@ -72,11 +72,32 @@
             @enderror
         </div>
 
+        @php
+            $imagemAtual = old('imagem_url', $equipamento->imagem_url);
+        @endphp
+
         <div>
             <p class="text-sm font-medium mb-1">Imagem atual</p>
-            <img src="{{ $equipamento->imagem_url }}" alt="{{ $equipamento->nome }}" class="w-24 h-24 object-cover rounded border mb-2">
-            <label for="imagem" class="block text-sm font-medium mb-1">Substituir imagem (opcional)</label>
-            <input type="file" id="imagem" name="imagem" accept="image/*" class="w-full text-sm">
+            <img id="preview_imagem"
+                 src="{{ $imagemAtual }}"
+                 alt="{{ $equipamento->nome }}"
+                 class="w-24 h-24 object-cover rounded border mb-2 {{ $imagemAtual ? '' : 'hidden' }}">
+
+            <label for="imagem_url" class="block text-sm font-medium mb-1">Substituir imagem no Cloudinary (opcional)</label>
+            <div class="flex items-center gap-3">
+                <button type="button" id="btn_upload_cloudinary_edit" class="px-4 py-2 rounded bg-stone-800 text-white text-sm hover:bg-stone-900">
+                    Selecionar no Cloudinary
+                </button>
+                <span id="cloudinary_status_edit" class="text-xs text-stone-600">
+                    {{ $imagemAtual ? 'URL de imagem definido' : 'Sem imagem' }}
+                </span>
+            </div>
+
+            <input type="hidden" id="imagem_url" name="imagem_url" value="{{ $imagemAtual }}">
+
+            @error('imagem_url')
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+            @enderror
             @error('imagem')
                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
             @enderror
@@ -87,4 +108,37 @@
             <a href="{{ route('admin.equipamentos.index') }}" class="px-4 py-2 rounded border border-stone-300 text-stone-700 hover:bg-stone-50">Cancelar</a>
         </div>
     </form>
+
+    <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>
+    <script>
+        (function () {
+            const btnUpload = document.getElementById('btn_upload_cloudinary_edit');
+            const inputImagemUrl = document.getElementById('imagem_url');
+            const previewImagem = document.getElementById('preview_imagem');
+            const statusText = document.getElementById('cloudinary_status_edit');
+
+            if (!btnUpload || typeof cloudinary === 'undefined') return;
+
+            const widget = cloudinary.createUploadWidget({
+                cloudName: 'wiqtiact',
+                uploadPreset: 'O_TEU_UPLOAD_PRESET',
+                folder: 'wildcamp/equipamentos',
+                multiple: false,
+                clientAllowedFormats: ['jpg', 'jpeg', 'png', 'webp'],
+                maxFileSize: 2000000
+            }, (error, result) => {
+                if (!error && result && result.event === 'success') {
+                    const url = result.info.secure_url;
+                    inputImagemUrl.value = url;
+                    previewImagem.src = url;
+                    previewImagem.classList.remove('hidden');
+                    statusText.textContent = 'Nova imagem enviada para o Cloudinary';
+                }
+            });
+
+            btnUpload.addEventListener('click', function () {
+                widget.open();
+            });
+        })();
+    </script>
 @endsection

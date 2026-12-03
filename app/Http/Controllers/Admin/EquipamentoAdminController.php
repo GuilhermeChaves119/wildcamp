@@ -31,7 +31,9 @@ class EquipamentoAdminController extends Controller
     {
         $dados = $request->validated();
 
-        if ($request->hasFile('imagem')) {
+        if ($request->filled('imagem_url')) {
+            $dados['imagem_url'] = $request->input('imagem_url');
+        } elseif ($request->hasFile('imagem')) {
             $dados['imagem_url'] = $this->guardarImagem($request->file('imagem'));
         }
 
@@ -62,7 +64,9 @@ class EquipamentoAdminController extends Controller
     {
         $dados = $request->validated();
 
-        if ($request->hasFile('imagem')) {
+        if ($request->filled('imagem_url')) {
+            $dados['imagem_url'] = $request->input('imagem_url');
+        } elseif ($request->hasFile('imagem')) {
             $dados['imagem_url'] = $this->guardarImagem($request->file('imagem'));
         }
 

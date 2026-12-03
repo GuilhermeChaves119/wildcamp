@@ -21,7 +21,8 @@ class StoreEquipamentoRequest extends FormRequest
             'stock' => ['required', 'integer', 'min:0'],
             'peso_gramas' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'nivel_sobrevivencia' => ['required', 'string', 'min:3', 'max:50'],
-            'imagem' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'imagem_url' => ['required', 'url', 'max:2048'],
+            'imagem' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -48,7 +49,9 @@ class StoreEquipamentoRequest extends FormRequest
             'nivel_sobrevivencia.required' => 'Indica o nível de sobrevivência.',
             'nivel_sobrevivencia.min' => 'O nível de sobrevivência deve ter pelo menos :min caracteres.',
             'nivel_sobrevivencia.max' => 'O nível de sobrevivência não pode ultrapassar :max caracteres.',
-            'imagem.required' => 'A imagem do equipamento é obrigatória.',
+            'imagem_url.required' => 'Seleciona e envia uma imagem através do Cloudinary.',
+            'imagem_url.url' => 'O endereço da imagem não é um URL válido.',
+            'imagem_url.max' => 'O endereço da imagem é demasiado longo.',
             'imagem.image' => 'O ficheiro enviado tem de ser uma imagem.',
             'imagem.mimes' => 'A imagem tem de estar num dos formatos: jpg, jpeg, png ou webp.',
             'imagem.max' => 'A imagem não pode exceder 2 MB (2048 KB).',
