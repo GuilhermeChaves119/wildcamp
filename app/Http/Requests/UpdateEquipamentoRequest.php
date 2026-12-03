@@ -21,7 +21,24 @@ class UpdateEquipamentoRequest extends FormRequest
             'stock' => ['required', 'integer', 'min:0'],
             'peso_gramas' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'nivel_sobrevivencia' => ['required', 'string', 'min:3', 'max:50'],
-            'imagem_url' => ['nullable', 'url', 'max:2048'],
+            'imagem_url' => [
+                'nullable',
+                'string',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+
+                    $eUrlValido = filter_var($value, FILTER_VALIDATE_URL) !== false
+                        && preg_match('/^https?:\/\//i', $value);
+                    $eCaminhoLocalAntigo = str_starts_with($value, '/');
+
+                    if (! $eUrlValido && ! $eCaminhoLocalAntigo) {
+                        $fail('O endereço da imagem não é um URL válido.');
+                    }
+                },
+            ],
             'imagem' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
@@ -49,7 +66,6 @@ class UpdateEquipamentoRequest extends FormRequest
             'nivel_sobrevivencia.required' => 'Indica o nível de sobrevivência.',
             'nivel_sobrevivencia.min' => 'O nível de sobrevivência deve ter pelo menos :min caracteres.',
             'nivel_sobrevivencia.max' => 'O nível de sobrevivência não pode ultrapassar :max caracteres.',
-            'imagem_url.url' => 'O endereço da imagem não é um URL válido.',
             'imagem_url.max' => 'O endereço da imagem é demasiado longo.',
             'imagem.image' => 'O ficheiro enviado tem de ser uma imagem.',
             'imagem.mimes' => 'A imagem tem de estar num dos formatos: jpg, jpeg, png ou webp.',

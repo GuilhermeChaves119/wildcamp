@@ -89,7 +89,7 @@
                     Selecionar no Cloudinary
                 </button>
                 <span id="cloudinary_status_edit" class="text-xs text-stone-600">
-                    {{ $imagemAtual ? 'URL de imagem definido' : 'Sem imagem' }}
+                    {{ $imagemAtual ? 'URL/caminho atual: ' . $imagemAtual : 'Sem imagem' }}
                 </span>
             </div>
 
