@@ -8,17 +8,31 @@
     </div>
 
     <section class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 mb-8 shadow-sm">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-3">
-            Categoria
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-            {{ $categoria->nome }}
-        </h1>
-        @if (! empty($categoria->descricao))
-            <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
-                {{ $categoria->descricao }}
-            </p>
-        @endif
+        <div class="grid grid-cols-1 {{ ! empty($categoria->imagem_url) ? 'lg:grid-cols-3 gap-6 items-center' : '' }}">
+            @if (! empty($categoria->imagem_url))
+                <div class="lg:col-span-1">
+                    <img
+                        src="{{ $categoria->imagem_url }}"
+                        alt="{{ $categoria->nome }}"
+                        class="w-full max-h-64 object-cover rounded-xl border border-stone-200 shadow-sm"
+                    >
+                </div>
+            @endif
+
+            <div class="{{ ! empty($categoria->imagem_url) ? 'lg:col-span-2' : '' }}">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 mb-3">
+                    Categoria
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                    {{ $categoria->nome }}
+                </h1>
+                @if (! empty($categoria->descricao))
+                    <p class="mt-2 text-stone-600 text-sm sm:text-base leading-relaxed">
+                        {{ $categoria->descricao }}
+                    </p>
+                @endif
+            </div>
+        </div>
     </section>
 
     <section>

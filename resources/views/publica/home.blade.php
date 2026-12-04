@@ -1,7 +1,142 @@
 @extends('layouts.publica')
 
 @section('conteudo')
-    <section class="rounded-2xl bg-stone-900 text-white p-6 sm:p-10 mb-8 border border-stone-800">
+    <style>
+        .wc-hero {
+            background: #1c1917;
+            color: #ffffff;
+            border: 1px solid #292524;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 28px;
+        }
+        @media (min-width: 640px) {
+            .wc-hero {
+                padding: 36px;
+            }
+        }
+        .wc-hero-destaque {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid #292524;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .wc-hero-destaque-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .wc-hero-destaque-left img {
+            width: 76px;
+            height: 76px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #44403c;
+            flex-shrink: 0;
+        }
+        .wc-cats {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .wc-filter-box {
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 28px;
+        }
+        .wc-filter-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            align-items: end;
+        }
+        @media (min-width: 768px) {
+            .wc-filter-form {
+                grid-template-columns: 6fr 4fr 2fr;
+            }
+        }
+        .wc-filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .wc-sort-bar {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f5f5f4;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+        }
+        .wc-sort-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .wc-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 24px;
+        }
+        @media (min-width: 640px) {
+            .wc-catalog-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .wc-catalog-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .wc-product-card {
+            background: #ffffff;
+            border: 1px solid #e7e5e4;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .wc-product-thumb {
+            display: block;
+            width: 100%;
+            height: 208px;
+            background: #f5f5f4;
+            overflow: hidden;
+        }
+        .wc-product-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .wc-product-footer {
+            padding: 14px 20px;
+            background: #fafaf9;
+            border-top: 1px solid #f5f5f4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+    </style>
+
+    @php
+        $destaqueAtivo = $destaqueGlobal ?? $destaque ?? null;
+    @endphp
+
+    <section class="wc-hero rounded-2xl bg-stone-900 text-white p-6 sm:p-10 mb-8 border border-stone-800">
         <div class="max-w-3xl space-y-4">
             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-stone-950">
                 Campismo Selvagem · Outdoor · Sobrevivência
@@ -25,20 +160,20 @@
             </div>
         </div>
 
-        @if ($destaque)
-            <div class="mt-8 pt-6 border-t border-stone-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <img src="{{ $destaque->imagem_url }}" alt="{{ $destaque->nome }}" class="w-20 h-20 object-cover rounded-xl border border-stone-700">
+        @if ($destaqueAtivo)
+            <div class="wc-hero-destaque mt-8 pt-6 border-t border-stone-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="wc-hero-destaque-left flex items-center gap-4">
+                    <img src="{{ $destaqueAtivo->imagem_url }}" alt="{{ $destaqueAtivo->nome }}" class="w-20 h-20 object-cover rounded-xl border border-stone-700">
                     <div>
                         <span class="text-xs font-semibold text-amber-400 uppercase">Destaque do momento</span>
-                        <h2 class="text-lg font-bold text-white">{{ $destaque->nome }}</h2>
-                        <p class="text-xs text-stone-400">{{ $destaque->categoria->nome ?? 'Sem categoria' }} · {{ $destaque->nivel_sobrevivencia }}</p>
+                        <h2 class="text-lg font-bold text-white">{{ $destaqueAtivo->nome }}</h2>
+                        <p class="text-xs text-stone-400">{{ $destaqueAtivo->categoria->nome ?? 'Sem categoria' }} · {{ $destaqueAtivo->nivel_sobrevivencia }}</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <span class="text-xl font-bold text-amber-400">{{ number_format($destaque->preco, 2, ',', '.') }} €</span>
-                    <a href="{{ route('equipamentos.show', $destaque) }}" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">
+                    <span class="text-xl font-bold text-amber-400">{{ number_format($destaqueAtivo->preco, 2, ',', '.') }} €</span>
+                    <a href="{{ route('equipamentos.show', $destaqueAtivo) }}" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">
                         Detalhes
                     </a>
                 </div>
@@ -47,7 +182,7 @@
     </section>
 
     @if ($categorias->isNotEmpty())
-        <div class="flex flex-wrap items-center gap-2 mb-6">
+        <div class="wc-cats flex flex-wrap items-center gap-2 mb-6">
             <a href="{{ route('home', array_filter(['pesquisa' => $pesquisa, 'ordenar_por' => $ordenarPor, 'direcao' => $direcao])) }}"
                class="px-3.5 py-1.5 rounded-full text-xs font-semibold border {{ empty($categoriaId) ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300' }}">
                 Todas
@@ -61,8 +196,11 @@
         </div>
     @endif
 
-    <section id="catalogo" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 mb-8">
-        <form method="GET" action="{{ route('home') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+    <section id="catalogo" class="wc-filter-box bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 mb-8">
+        <form method="GET" action="{{ route('home') }}" class="wc-filter-form grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <input type="hidden" name="ordenar_por" value="{{ $ordenarPor }}">
+            <input type="hidden" name="direcao" value="{{ $direcao }}">
+
             <div class="md:col-span-6">
                 <label for="pesquisa" class="block text-xs font-semibold uppercase text-stone-500 mb-1">
                     Pesquisar
@@ -73,7 +211,7 @@
                     name="pesquisa"
                     value="{{ $pesquisa }}"
                     placeholder="Ex.: tenda, mochila, faca..."
-                    class="w-full rounded-xl border-stone-300 text-sm"
+                    class="w-full rounded-xl border-stone-300 text-sm px-3 py-2"
                 >
             </div>
 
@@ -81,7 +219,7 @@
                 <label for="categoria" class="block text-xs font-semibold uppercase text-stone-500 mb-1">
                     Categoria
                 </label>
-                <select id="categoria" name="categoria" class="w-full rounded-xl border-stone-300 text-sm">
+                <select id="categoria" name="categoria" class="w-full rounded-xl border-stone-300 text-sm px-3 py-2">
                     <option value="">Todas as categorias</option>
                     @foreach ($categorias as $cat)
                         <option value="{{ $cat->id }}" @selected($categoriaId == $cat->id)>{{ $cat->nome }}</option>
@@ -89,24 +227,24 @@
                 </select>
             </div>
 
-            <div class="md:col-span-2 flex gap-2">
-                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">
+            <div class="wc-filter-actions md:col-span-2 flex gap-2">
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold cursor-pointer">
                     Filtrar
                 </button>
                 @if ($pesquisa !== '' || ! empty($categoriaId))
-                    <a href="{{ route('home') }}" class="px-3 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm">
+                    <a href="{{ route('home') }}" class="px-3 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm" title="Limpar filtros">
                         ✕
                     </a>
                 @endif
             </div>
         </form>
 
-        <div class="mt-4 pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+        <div class="wc-sort-bar mt-4 pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
             <p class="text-stone-600">
                 <strong class="text-stone-900">{{ $equipamentos->count() }}</strong> equipamento(s) encontrado(s)
             </p>
 
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="wc-sort-buttons flex flex-wrap items-center gap-1.5">
                 <span class="text-stone-500 text-xs mr-1">Ordenar:</span>
                 <a href="{{ route('home', array_merge(request()->query(), ['ordenar_por' => 'preco', 'direcao' => 'asc'])) }}"
                    class="px-3 py-1.5 rounded-lg border text-xs {{ ($ordenarPor === 'preco' && $direcao === 'asc') ? 'bg-stone-900 text-white border-stone-900 font-semibold' : 'bg-white text-stone-700 border-stone-300' }}">
@@ -128,11 +266,11 @@
         </div>
     </section>
 
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <section class="wc-catalog-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse ($equipamentos as $equipamento)
-            <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden flex flex-col justify-between">
+            <article class="wc-product-card bg-white rounded-2xl border border-stone-200 overflow-hidden flex flex-col justify-between">
                 <div>
-                    <a href="{{ route('equipamentos.show', $equipamento) }}" class="block bg-stone-100 h-52 overflow-hidden">
+                    <a href="{{ route('equipamentos.show', $equipamento) }}" class="wc-product-thumb block bg-stone-100 h-52 overflow-hidden">
                         <img src="{{ $equipamento->imagem_url }}" alt="{{ $equipamento->nome }}" class="w-full h-full object-cover">
                     </a>
 
@@ -154,7 +292,7 @@
                     </div>
                 </div>
 
-                <div class="px-5 py-4 bg-stone-50 border-t border-stone-100 flex items-center justify-between">
+                <div class="wc-product-footer px-5 py-4 bg-stone-50 border-t border-stone-100 flex items-center justify-between">
                     <div>
                         <span class="text-lg font-extrabold text-stone-900">{{ number_format($equipamento->preco, 2, ',', '.') }} €</span>
                         @if ($equipamento->stock <= 0)

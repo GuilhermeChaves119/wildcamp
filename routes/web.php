@@ -17,6 +17,12 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/carrinho', [CompraController::class, 'carrinho'])->name('carrinho.index');
+    Route::post('/carrinho/{equipamento}/adicionar', [CompraController::class, 'adicionarCarrinho'])->name('carrinho.adicionar');
+    Route::patch('/carrinho/{equipamento}', [CompraController::class, 'atualizarCarrinho'])->name('carrinho.atualizar');
+    Route::delete('/carrinho/{equipamento}', [CompraController::class, 'removerCarrinho'])->name('carrinho.remover');
+    Route::post('/carrinho/finalizar', [CompraController::class, 'finalizarCarrinho'])->name('carrinho.finalizar');
+
     Route::get('/minhas-compras', [CompraController::class, 'index'])->name('compras.index');
     Route::post('/equipamentos/{equipamento}/comprar', [CompraController::class, 'store'])->name('compras.store');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -33,3 +39,6 @@ Route::middleware(['auth', 'admin'])
     });
 
 require __DIR__.'/auth.php';
+
+
+

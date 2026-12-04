@@ -8,6 +8,13 @@ use Illuminate\Http\Request;
 
 class CatalogoController extends Controller
 {
+    private function destaqueAleatorio(): ?Equipamento
+    {
+        return Equipamento::with('categoria')
+            ->inRandomOrder()
+            ->first();
+    }
+
     public function index(Request $request)
     {
         $pesquisa = trim((string) $request->input('pesquisa', ''));
@@ -21,9 +28,8 @@ class CatalogoController extends Controller
         }
 
         // Destaque aleatório sem cache a cada refresh
-        $destaque = Equipamento::with('categoria')
-            ->inRandomOrder()
-            ->first();
+        $destaque = $this->destaqueAleatorio();
+        $destaqueGlobal = $destaque;
 
         $query = Equipamento::with('categoria');
 
@@ -44,6 +50,7 @@ class CatalogoController extends Controller
 
         return view('publica.home', compact(
             'destaque',
+            'destaqueGlobal',
             'equipamentos',
             'categorias',
             'pesquisa',
@@ -63,18 +70,23 @@ class CatalogoController extends Controller
             ->take(4)
             ->get();
 
-        return view('publica.show', compact('equipamento', 'relacionados'));
+        $destaqueGlobal = $this->destaqueAleatorio();
+
+        return view('publica.show', compact('equipamento', 'relacionados', 'destaqueGlobal'));
     }
 
     public function categoria(Categoria $categoria)
     {
         $categoria->load('equipamentos');
+        $destaqueGlobal = $this->destaqueAleatorio();
 
-        return view('publica.categoria', compact('categoria'));
+        return view('publica.categoria', compact('categoria', 'destaqueGlobal'));
     }
 
     public function contacto()
     {
-        return view('publica.contacto');
+        $destaqueGlobal = $this->destaqueAleatorio();
+
+        return view('publica.contacto', compact('destaqueGlobal'));
     }
 }
