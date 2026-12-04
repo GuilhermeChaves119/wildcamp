@@ -72,26 +72,29 @@
         </div>
 
         <div>
-            <label for="imagem" class="block text-sm font-medium mb-1">Imagem (Cloudinary) *</label>
+            <label for="imagem_url" class="block text-sm font-medium mb-1">Imagem (Cloudinary) *</label>
 
             <div class="flex items-center gap-3">
                 <button type="button" id="btn_upload_cloudinary" class="px-4 py-2 rounded bg-stone-800 text-white text-sm hover:bg-stone-900">
                     Selecionar no Cloudinary
                 </button>
                 <span id="cloudinary_status" class="text-xs text-stone-600">
-                    {{ old('imagem') ? 'Imagem carregada' : 'Nenhuma imagem selecionada' }}
+                    {{ old('imagem_url') ? 'Imagem carregada' : 'Nenhuma imagem selecionada' }}
                 </span>
             </div>
 
-            <input type="hidden" id="imagem" name="imagem" value="{{ old('imagem') }}">
+            <input type="hidden" id="imagem_url" name="imagem_url" value="{{ old('imagem_url') }}">
 
             <div class="mt-3">
                 <img id="preview_imagem"
-                     src="{{ old('imagem') }}"
+                     src="{{ old('imagem_url') }}"
                      alt="Pré-visualização da imagem"
-                     class="h-32 w-auto rounded border border-stone-200 {{ old('imagem') ? '' : 'hidden' }}">
+                     class="h-32 w-auto rounded border border-stone-200 {{ old('imagem_url') ? '' : 'hidden' }}">
             </div>
 
+            @error('imagem_url')
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+            @enderror
             @error('imagem')
                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
             @enderror
@@ -107,14 +110,14 @@
     <script>
         (function () {
             const btnUpload = document.getElementById('btn_upload_cloudinary');
-            const inputImagem = document.getElementById('imagem');
+            const inputImagemUrl = document.getElementById('imagem_url');
             const previewImagem = document.getElementById('preview_imagem');
             const statusText = document.getElementById('cloudinary_status');
 
             if (!btnUpload || typeof cloudinary === 'undefined') return;
 
             const widget = cloudinary.createUploadWidget({
-                cloudName: 'wiqtiact',
+                cloudName: 'wlqtiact',
                 uploadPreset: 'wildcamp_unsigned',
                 folder: 'wildcamp/equipamentos',
                 multiple: false,
@@ -123,7 +126,7 @@
             }, (error, result) => {
                 if (!error && result && result.event === 'success') {
                     const url = result.info.secure_url;
-                    inputImagem.value = url;
+                    inputImagemUrl.value = url;
                     previewImagem.src = url;
                     previewImagem.classList.remove('hidden');
                     statusText.textContent = 'Imagem enviada para o Cloudinary';

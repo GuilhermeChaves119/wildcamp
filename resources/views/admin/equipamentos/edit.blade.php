@@ -120,7 +120,7 @@
             if (!btnUpload || typeof cloudinary === 'undefined') return;
 
             const widget = cloudinary.createUploadWidget({
-                cloudName: 'wiqtiact',
+                cloudName: 'wlqtiact',
                 uploadPreset: 'wildcamp_unsigned',
                 folder: 'wildcamp/equipamentos',
                 multiple: false,
