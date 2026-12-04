@@ -121,7 +121,7 @@
 
             const widget = cloudinary.createUploadWidget({
                 cloudName: 'wiqtiact',
-                uploadPreset: 'O_TEU_UPLOAD_PRESET',
+                uploadPreset: 'wildcamp_unsigned',
                 folder: 'wildcamp/equipamentos',
                 multiple: false,
                 clientAllowedFormats: ['jpg', 'jpeg', 'png', 'webp'],
